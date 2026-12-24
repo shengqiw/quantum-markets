@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Markets</title>
+<meta name="description" content="Explore the one electron of a hydrogen atom in 3D: its wavefunction before anyone looks, and what a measurement actually returns.">
+<meta property="og:title" content="Quantum Markets">
+<meta property="og:description" content="The one electron of a hydrogen atom in 3D: its wavefunction before anyone looks, and what a measurement actually returns.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://quantum.shenconsultancy.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23ece5d2' stroke-width='1.6' stroke-dasharray='1.4 3.1'/%3E%3Ccircle cx='16' cy='16' r='2.3' fill='%23ece5d2'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#ebe6d9; --dim:#98948b; --faint:#5f5d57; --rule:#2b2d31; --panel:rgba(7,8,10,.86);
+  --paper:#ece5d2; --paper-ink:#1c1b18; --warn:#e2a341;
+  --serif:"STIX Two Text","STIXGeneral",Cambria,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);font:13px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+[hidden]{display:none !important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+i.sym,.sym{font-family:var(--serif);font-style:italic}
+.num{font-variant-numeric:tabular-nums}
+
+.brand{position:fixed;left:18px;top:13px;pointer-events:none;max-width:44vw}
+.brand h1{font:400 24px/1.1 var(--serif);margin:0}
+.brand p{margin:4px 0 0;color:var(--dim);font:italic 14.5px/1.3 var(--serif)}
+
+.mode{position:fixed;top:15px;left:50%;transform:translateX(-50%);display:flex;gap:26px;white-space:nowrap}
+.mode button{all:unset;cursor:pointer;font:17px/1.2 var(--serif);color:var(--dim);padding:4px 1px 5px;border-bottom:1px solid transparent}
+.mode button:hover{color:var(--ink)}
+.mode button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,.mode button:focus-visible,#gl:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+
+.panel{position:fixed;background:var(--panel);border:1px solid var(--rule);padding:0 14px 12px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.panel.left{left:16px;top:80px;width:262px;max-height:calc(100vh - 226px)}
+.panel.right{right:16px;top:16px;width:306px;max-height:calc(100vh - 150px)}
+.phead{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0 8px;border-bottom:1px solid var(--rule);font-weight:600}
+.panel h2{font:600 12px/1.3 var(--sans);color:var(--dim);margin:13px 0 8px}
+.panel section + section{border-top:1px solid var(--rule);margin-top:13px}
+.reopen{position:fixed;left:16px;top:80px}
+.reopen.right{left:auto;right:16px;top:16px}
+
+button,select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:0}
+button:hover,select:hover{border-color:var(--dim)}
+button:disabled{color:var(--faint);cursor:default;border-color:var(--rule)}
+button.link{border:0;padding:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px;font-weight:400}
+button.link:hover{color:var(--ink)}
+button.primary{background:var(--paper);color:var(--paper-ink);border-color:var(--paper);font-weight:600}
+button.primary:hover{background:#fff;border-color:#fff}
+button[aria-pressed="true"]{background:var(--ink);color:#000;border-color:var(--ink)}
+select{padding:3px 6px;max-width:100%}
+select option{background:#111;color:var(--ink)}
+kbd{font:11px var(--mono);border:1px solid currentColor;padding:0 4px;margin-left:5px;opacity:.7}
+input[type=range]{width:100%;accent-color:var(--ink);margin:3px 0 0;height:18px}
+input[type=checkbox]{accent-color:var(--ink);margin:0 7px 0 0;vertical-align:-2px}
+
+.q{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:6px;margin:5px 0}
+.q .sym{font-size:19px;line-height:1}
+.q .hint{color:var(--dim)}
+.q .ctl{display:flex;align-items:center}
+.q .ctl button{width:26px;height:24px;padding:0;line-height:1;font-size:15px}
+.q .ctl output{width:34px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.check{display:block;margin:8px 0}
+.check.inline{display:inline-block;margin:0 0 0 12px}
+.slider{display:block;margin:9px 0 4px}
+.slider span{display:flex;justify-content:space-between;color:var(--dim)}
+.slider output{color:var(--ink);font-variant-numeric:tabular-nums}
+.select{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px}
+.select span{color:var(--dim);white-space:nowrap}
+.select.inline{display:inline-flex;margin:0}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.row output{margin-left:auto}
+.note{color:var(--dim);margin:6px 0 0}
+#mixBox{border-left:1px solid var(--rule);padding-left:10px;margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:3px 9px;font-family:var(--serif);font-size:14px}
+
+dl{margin:10px 0 2px;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}
+dt{color:var(--dim)}
+dd{margin:0;font-variant-numeric:tabular-nums}
+dd .big{font:18px/1.2 var(--serif)}
+#plot{display:block;width:100%;height:150px}
+
+.hud{position:fixed;left:18px;bottom:16px;display:flex;align-items:flex-end;gap:18px;color:var(--dim);font-size:12px;pointer-events:none}
+.hud > *{pointer-events:auto}
+body.obs .hud{bottom:44px}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:1px}
+.wheel canvas{width:86px;height:86px;display:block}
+.scale i{display:block;height:5px;border:1px solid var(--dim);border-top:0;margin-bottom:4px;width:80px}
+.hud.right{left:auto;right:18px}
+.hud .stack{display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right}
+.scale{display:flex;flex-direction:column;align-items:flex-end}
+.hud .warn{color:var(--warn)}
+.axl{position:fixed;left:0;top:0;font:italic 15px var(--serif);color:var(--dim);pointer-events:none;will-change:transform}
+
+.caption{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);margin:0;width:min(60ch,calc(100vw - 36px));text-align:center;font:15px/1.4 var(--serif);color:var(--ink);text-shadow:0 0 6px #000,0 0 2px #000;pointer-events:none}
+body.obs .caption{bottom:92px}
+.measurebar{position:fixed;left:50%;bottom:42px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);padding:6px;border:1px solid var(--rule);white-space:nowrap}
+.measurebar button{padding:6px 12px}
+.tape{position:fixed;left:0;right:0;bottom:0;height:28px;background:var(--paper);color:var(--paper-ink);font:12px/28px var(--mono);white-space:nowrap;overflow:hidden;padding:0 14px}
+.tape span{margin-right:30px}
+.tape span:first-child{font-weight:700}
+.tape em{font-style:normal;opacity:.55}
+.tape sub{font-size:9px;line-height:0}
+
+dialog{background:#0b0c0e;color:var(--ink);border:1px solid var(--rule);padding:18px 22px;max-width:min(640px,92vw);max-height:84vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font:400 20px var(--serif);margin:0 0 6px}
+dialog ol{padding-left:22px;margin:12px 0}
+dialog li{margin:5px 0}
+dialog li span{color:var(--dim)}
+dialog li.bad{color:var(--warn)}
+#fatal{position:fixed;inset:0;display:grid;place-items:center;padding:32px;text-align:center;font:17px/1.5 var(--serif);background:#000;z-index:9}
+
+@media (max-width:860px){
+  .brand h1{font-size:19px}.brand p{display:none}
+  .mode{top:44px}
+  .panel.left,.panel.right{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58vh;z-index:5;border-width:1px 0 0;background:#08090b}
+  .reopen{left:auto;right:96px;top:10px}.reopen.right{right:12px;top:10px}
+  .hud{bottom:64px}.wheel canvas{width:62px;height:62px}.hud.right{display:none}
+  body.obs .hud{bottom:128px}
+  .caption{font-size:13.5px;bottom:12px}
+  body.obs .caption{bottom:82px}
+  .measurebar{bottom:34px;max-width:100vw;overflow-x:auto}
+  kbd,.measurebar .lg{display:none}
+  .measurebar button{padding:7px 11px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Three-dimensional view of the electron in a hydrogen atom. Drag to turn it, scroll to zoom."></canvas>
+
+<header class="brand">
+  <h1 id="appName">Quantum Markets</h1>
+  <p id="lede"></p>
+</header>
+
+<div class="mode" role="tablist" aria-label="What to show">
+  <button role="tab" id="modePsi" aria-selected="true">Unobserved</button>
+  <button role="tab" id="modeObs" aria-selected="false">Observed</button>
+</div>
+
+<button class="reopen" id="tgControls" hidden>Controls</button>
+<aside class="panel left" id="controls" aria-label="Controls">
+  <div class="phead"><span>Controls</span><button class="link" data-hide="controls">Hide</button></div>
+  <section>
+    <h2>State</h2>
+    <div id="qA"></div>
+    <label class="check"><input type="checkbox" id="superpose">Mix in a second state</label>
+    <div id="mixBox" hidden>
+      <div id="qB"></div>
+      <label class="slider"><span>Share of second state <output id="mixOut">50%</output></span><input type="range" id="mix" min="0" max="100" value="50"></label>
+    </div>
+    <label class="select"><span>Orbital set</span>
+      <select id="basis">
+        <option value="complex">Circulating</option>
+        <option value="real">Standing (chemistry)</option>
+      </select></label>
+  </section>
+  <section>
+    <h2>Time</h2>
+    <div class="row"><button id="play">Pause</button><button id="rewind">Back to start</button><output id="clock" class="num"></output></div>
+    <label class="slider"><span>Speed <output id="speedOut">1×</output></span><input type="range" id="speed" min="-2" max="2" step="0.25" value="0"></label>
+    <p class="note" id="timeNote"></p>
+  </section>
+  <section>
+    <h2>View</h2>
+    <label class="slider"><span>Brightness</span><input type="range" id="bright" min="-2" max="2" step="0.1" value="0" aria-label="Brightness"></label>
+    <label class="check"><input type="checkbox" id="slice">Slice it open</label>
+    <div id="sliceBox" hidden>
+      <div class="row">
+        <label class="select inline"><span>Across</span><select id="sliceAxis"><option value="x">x</option><option value="y" selected>y</option><option value="z">z</option></select></label>
+        <label class="check inline"><input type="checkbox" id="sliceFlip">Other side</label>
+      </div>
+      <label class="slider"><span>Depth of cut</span><input type="range" id="slicePos" min="-100" max="100" value="0" aria-label="Depth of cut"></label>
+    </div>
+    <label class="check" id="ghostRow" hidden><input type="checkbox" id="ghost">Show the wavefunction underneath</label>
+    <label class="check"><input type="checkbox" id="axes" checked>Axes</label>
+    <label class="check"><input type="checkbox" id="rotate" checked>Turn slowly</label>
+    <div class="row"><button id="resetView">Reset view</button></div>
+  </section>
+  <section>
+    <h2>Try these</h2>
+    <div class="chips" id="presets"></div>
+  </section>
+</aside>
+
+<button class="reopen right" id="tgReadout" hidden>Readout</button>
+<aside class="panel right" id="readout" aria-label="Readout">
+  <div class="phead"><span>Readout</span><button class="link" data-hide="readout">Hide</button></div>
+  <dl id="facts"></dl>
+  <h2>Chance of each distance from the nucleus</h2>
+  <canvas id="plot"></canvas>
+  <p class="note" id="plotNote"></p>
+</aside>
+
+<div class="hud" id="hud">
+  <div class="wheel"><canvas id="wheel" width="172" height="172"></canvas><span>Colour is phase</span></div>
+</div>
+<div class="hud right">
+  <div class="stack">
+    <div class="scale"><i id="scaleBar"></i><span id="scaleText" class="num"></span></div>
+    <button class="link" id="testBadge">Self-test running</button>
+    <span id="fps" class="num"></span>
+  </div>
+</div>
+<span class="axl" id="axX">x</span><span class="axl" id="axY">y</span><span class="axl" id="axZ">z</span>
+
+<div class="measurebar" id="measurebar" hidden>
+  <button class="primary" id="mOne">Measure<kbd>space</kbd></button>
+  <button id="mHundred"><span class="lg">Measure </span>100</button>
+  <button id="mThousand"><span class="lg">Measure </span>1,000</button>
+  <button id="mAuto" aria-pressed="false">Keep measuring</button>
+  <button id="mClear">Clear</button>
+</div>
+<p class="caption" id="caption"></p>
+<div class="tape" id="tape" hidden><div id="tapeText"></div></div>
+
+<dialog id="tests">
+  <h2>Self-test</h2>
+  <p class="note">These checks run every time the page loads. They compare the physics on this page with exact textbook results, and the picture on your graphics card with the same sums done on the processor.</p>
+  <ol id="testList"></ol>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<div id="fatal" hidden></div>
+
+<script id="physics">
+/* ============================================================================
+   Physics core. No DOM and no WebGL, so it runs in a browser or in Node.
+   Atomic units throughout: lengths in Bohr radii, energies in hartree.
+   ========================================================================== */
+(function (root) {
+'use strict';
+const HARTREE_EV = 27.211386245988;
+const A0_ANGSTROM = 0.529177210903;
+const AU_ATTOSECONDS = 24.188843265857;
+const EV_NM = 1239.841984;
+const LETTERS = 'spdfgh';
+const N_MAX = 6;
+const NR = 4096, NT = 1024;            // table sizes for sampling
+const TWO_PI = 2 * Math.PI, DTH = Math.PI / NT;
+
+function fact(n) { let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }
+
+/* Generalised Laguerre polynomial L_k^alpha(x), by the three-term recurrence. */
+function laguerre(k, alpha, x) {
+  if (k === 0) return 1;
+  let prev = 1, cur = 1 + alpha - x;
+  for (let i = 1; i < k; i++) {
+    const next = ((2 * i + 1 + alpha - x) * cur - (i + alpha) * prev) / (i + 1);
+    prev = cur; cur = next;
+  }
+  return cur;
+}
+
+/* Normalised hydrogen radial function R_nl(r). */
+function radialR(n, l, r) {
+  const rho = 2 * r / n;
+  const norm = Math.sqrt(Math.pow(2 / n, 3) * fact(n - l - 1) / (2 * n * fact(n + l)));
+  return norm * Math.exp(-rho / 2) * Math.pow(rho, l) * laguerre(n - l - 1, 2 * l + 1, rho);
+}
+
+/* Associated Legendre function P_l^m(x) for m >= 0, Condon-Shortley phase included. */
+function legendre(l, m, x) {
+  let pmm = 1;
+  if (m > 0) {
+    const s = Math.sqrt((1 - x) * (1 + x));
+    let f = 1;
+    for (let i = 1; i <= m; i++) { pmm *= -f * s; f += 2; }
+  }
+  if (l === m) return pmm;
+  let pmmp1 = x * (2 * m + 1) * pmm;
+  if (l === m + 1) return pmmp1;
+  let pll = 0;
+  for (let ll = m + 2; ll <= l; ll++) {
+    pll = (x * (2 * ll - 1) * pmmp1 - (ll + m - 1) * pmm) / (ll - m);
+    pmm = pmmp1; pmmp1 = pll;
+  }
+  return pll;
+}
+
+/* Theta_lm(theta), defined so that Y_lm(theta, phi) = Theta_lm(theta) * exp(i m phi). Any sign of m. */
+function thetaLM(l, m, th) {
+  const am = Math.abs(m);
+  const norm = Math.sqrt((2 * l + 1) / (4 * Math.PI) * fact(l - am) / fact(l + am));
+  const v = norm * legendre(l, am, Math.cos(th));
+  return (m < 0 && (am & 1)) ? -v : v;
+}
+
+/* A state's angular factor is ThetaEff(theta) * Phi(phi), where Phi depends on `kind`:
+     kind 0: exp(i mEff phi)            (circulating; mEff keeps the sign of m)
+     kind 1: sqrt(2) cos(mEff phi)      (standing, m > 0)
+     kind 2: sqrt(2) sin(mEff phi)      (standing, m < 0)                              */
+function kindOf(m, basis) { return (basis === 'real' && m !== 0) ? (m > 0 ? 1 : 2) : 0; }
+function thetaEff(l, m, basis, th) {
+  if (kindOf(m, basis) === 0) return thetaLM(l, m, th);
+  const am = Math.abs(m);
+  return ((am & 1) ? -1 : 1) * thetaLM(l, am, th);
+}
+
+function invCdf(cdf, u) {               // returns a fractional index into the table
+  let lo = 0, hi = cdf.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cdf[mid] <= u) lo = mid; else hi = mid; }
+  const d = cdf[hi] - cdf[lo];
+  return lo + (d > 0 ? (u - cdf[lo]) / d : 0.5);
+}
+
+const cache = new Map();
+function buildState(n, l, m, basis) {
+  const key = n + ',' + l + ',' + m + ',' + basis;
+  let s = cache.get(key);
+  if (s) return s;
+  const kind = kindOf(m, basis), mEff = kind === 0 ? m : Math.abs(m);
+  const rMax = 2.2 * n * n + 14 * n + 8, dr = rMax / NR;
+  const R = new Float64Array(NR + 1), cdfR = new Float64Array(NR + 1);
+  let norm = 0, r1 = 0, pP = 0, pM = 0;
+  for (let i = 0; i <= NR; i++) {
+    const r = i * dr, v = radialR(n, l, r);
+    R[i] = v;
+    const p = r * r * v * v, mm = p * r;
+    if (i > 0) { norm += 0.5 * (p + pP) * dr; r1 += 0.5 * (mm + pM) * dr; }
+    cdfR[i] = norm; pP = p; pM = mm;
+  }
+  for (let i = 0; i <= NR; i++) cdfR[i] /= norm;
+  cdfR[NR] = 1;
+  const T = new Float64Array(NT + 1), cdfT = new Float64Array(NT + 1);
+  let aNorm = 0, pA = 0;
+  for (let j = 0; j <= NT; j++) {
+    const th = j * DTH, v = thetaEff(l, m, basis, th);
+    T[j] = v;
+    const p = v * v * Math.sin(th);
+    if (j > 0) aNorm += 0.5 * (p + pA) * DTH;
+    cdfT[j] = aNorm; pA = p;
+  }
+  for (let j = 0; j <= NT; j++) cdfT[j] /= aNorm;
+  cdfT[NT] = 1;
+  s = {
+    n, l, m, basis, kind, mEff, E: -1 / (2 * n * n), rMax, dr, R, cdfR, T, cdfT,
+    norm, angNorm: aNorm * TWO_PI, rMeanNumeric: r1 / norm,
+    rMean: (3 * n * n - l * (l + 1)) / 2,
+    r999: invCdf(cdfR, 0.999) * dr, r90: invCdf(cdfR, 0.90) * dr
+  };
+  cache.set(key, s);
+  return s;
+}
+
+/* A system is one state, or two states mixed. `w` is the probability weight of the second. */
+function makeSystem(a, b, w, basis) {
+  let A = buildState(a.n, a.l, a.m, basis), B = null;
+  w = Math.min(1, Math.max(0, w || 0));
+  if (b && w > 0 && !(a.n === b.n && a.l === b.l && a.m === b.m)) B = buildState(b.n, b.l, b.m, basis);
+  if (B && w >= 1) { A = B; B = null; }
+  if (!B) w = 0;
+  const cA = Math.sqrt(1 - w), cB = Math.sqrt(w);
+  const sameAng = !!B && A.l === B.l && A.kind === B.kind && A.mEff === B.mEff;
+  let crossR = 0;                                   // integral of r^3 R_A R_B, for <r>(t)
+  if (sameAng) crossR = simpson(r => r * r * r * radialR(A.n, A.l, r) * radialR(B.n, B.l, r), 0, Math.max(A.rMax, B.rMax), 4000);
+  const sys = {
+    A, B, w, cA, cB, sameAng, crossR,
+    rDisp: B ? Math.max(A.r999, B.r999) : A.r999,
+    rFrame: B ? Math.max(A.r90, B.r90) : A.r90,
+    rhoRef: 1,
+    dE: B ? Math.abs(A.E - B.E) : 0
+  };
+  sys.rhoRef = typicalDensity(sys);
+  return sys;
+}
+
+/* The density that three quarters of the electron's probability sits above. Used only to set brightness,
+   so that a compact, dense part of a mixture cannot leave the diffuse part invisible. Fixed seed: no flicker. */
+function typicalDensity(sys) {
+  const N = 3000, xyz = new Float64Array(3 * N), v = new Float64Array(N), o = [0, 0], tau = [0, 0];
+  sample(sys, tau, N, mulberry32(1), xyz, 0);
+  for (let i = 0; i < N; i++) {
+    const x = xyz[3 * i], y = xyz[3 * i + 1], z = xyz[3 * i + 2], r = Math.sqrt(x * x + y * y + z * z);
+    evalSystem(sys, tau, r, Math.acos(Math.max(-1, Math.min(1, z / Math.max(r, 1e-12)))), Math.atan2(y, x), o);
+    v[i] = o[0] * o[0] + o[1] * o[1];
+  }
+  v.sort();
+  return Math.max(v[Math.floor(0.25 * N)], 1e-300);
+}
+
+/* Phase of each term at time t (atomic units): exp(-i E t), with E = -1/(2 n^2). */
+function phases(sys, t) {
+  const a = (t / (2 * sys.A.n * sys.A.n)) % TWO_PI;
+  const b = sys.B ? (t / (2 * sys.B.n * sys.B.n)) % TWO_PI : 0;
+  return [a, b];
+}
+
+function evalState(s, r, th, ph, tau, o) {
+  const fr = r / s.dr, i = fr | 0;
+  if (i >= NR) { o[0] = 0; o[1] = 0; return; }
+  const Rv = s.R[i] + (s.R[i + 1] - s.R[i]) * (fr - i);
+  const ft = th / DTH; let j = ft | 0; if (j >= NT) j = NT - 1;
+  const Tv = s.T[j] + (s.T[j + 1] - s.T[j]) * (ft - j);
+  let g = 1, ang = tau;
+  if (s.kind === 0) ang += s.mEff * ph;
+  else if (s.kind === 1) g = Math.SQRT2 * Math.cos(s.mEff * ph);
+  else g = Math.SQRT2 * Math.sin(s.mEff * ph);
+  const a = Rv * Tv * g;
+  o[0] = a * Math.cos(ang); o[1] = a * Math.sin(ang);
+}
+
+const _a = [0, 0], _b = [0, 0];
+function evalSystem(sys, tau, r, th, ph, o) {
+  evalState(sys.A, r, th, ph, tau[0], _a);
+  let re = sys.cA * _a[0], im = sys.cA * _a[1];
+  if (sys.B) { evalState(sys.B, r, th, ph, tau[1], _b); re += sys.cB * _b[0]; im += sys.cB * _b[1]; }
+  o[0] = re; o[1] = im;
+}
+
+/* Radial probability density P(r): the chance per unit distance of finding the electron at radius r. */
+function radialP(sys, tau, r) {
+  const RA = radialR(sys.A.n, sys.A.l, r);
+  let p = (1 - sys.w) * RA * RA;
+  if (sys.B) {
+    const RB = radialR(sys.B.n, sys.B.l, r);
+    p += sys.w * RB * RB;
+    if (sys.sameAng) p += 2 * sys.cA * sys.cB * RA * RB * Math.cos(tau[0] - tau[1]);
+  }
+  return r * r * p;
+}
+function meanRadius(sys, tau) {
+  let v = (1 - sys.w) * sys.A.rMean + (sys.B ? sys.w * sys.B.rMean : 0);
+  if (sys.sameAng) v += 2 * sys.cA * sys.cB * sys.crossR * Math.cos(tau[0] - tau[1]);
+  return v;
+}
+
+/* Draw one position from a single eigenstate: its density factorises, so each coordinate is exact inverse-CDF. */
+function samplePoint(s, rng, o) {
+  o[0] = invCdf(s.cdfR, rng()) * s.dr;
+  o[1] = invCdf(s.cdfT, rng()) * DTH;
+  let ph = TWO_PI * rng();
+  if (s.kind !== 0) {
+    for (;;) {
+      const c = s.kind === 1 ? Math.cos(s.mEff * ph) : Math.sin(s.mEff * ph);
+      if (rng() < c * c) break;
+      ph = TWO_PI * rng();
+    }
+  }
+  o[2] = ph;
+}
+
+/* Draw `count` positions from |psi|^2 into out[offset*3 ...] as x, y, z.
+   For a mixture the proposal is q = (1-w)|psiA|^2 + w|psiB|^2 and |psi|^2 <= 2q always,
+   so accepting with probability |psi|^2 / (2q) is exact and keeps half the proposals. */
+function sample(sys, tau, count, rng, out, offset) {
+  const A = sys.A, B = sys.B, w = sys.w, cA = sys.cA, cB = sys.cB;
+  const o = [0, 0, 0], a = [0, 0], b = [0, 0];
+  let k = (offset || 0) * 3;
+  for (let i = 0; i < count; i++) {
+    for (;;) {
+      if (!B) { samplePoint(A, rng, o); break; }
+      samplePoint(rng() < w ? B : A, rng, o);
+      evalState(A, o[0], o[1], o[2], tau[0], a);
+      evalState(B, o[0], o[1], o[2], tau[1], b);
+      const re = cA * a[0] + cB * b[0], im = cA * a[1] + cB * b[1];
+      const q = (1 - w) * (a[0] * a[0] + a[1] * a[1]) + w * (b[0] * b[0] + b[1] * b[1]);
+      if (rng() * 2 * q < re * re + im * im) break;
+    }
+    const st = Math.sin(o[1]);
+    out[k++] = o[0] * st * Math.cos(o[2]);
+    out[k++] = o[0] * st * Math.sin(o[2]);
+    out[k++] = o[0] * Math.cos(o[1]);
+  }
+}
+
+function simpson(f, a, b, n) {
+  if (n & 1) n++;
+  const h = (b - a) / n;
+  let s = f(a) + f(b);
+  for (let i = 1; i < n; i++) s += f(a + i * h) * ((i & 1) ? 4 : 2);
+  return s * h / 3;
+}
+function mulberry32(seed) {
+  let t = seed >>> 0;
+  return function () {
+    t = (t + 0x6D2B79F5) >>> 0;
+    let x = Math.imul(t ^ (t >>> 15), 1 | t);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const REAL_NAMES = {
+  1: { '0': 'z', '1': 'x', '-1': 'y' },
+  2: { '0': 'z²', '1': 'xz', '-1': 'yz', '2': 'x²−y²', '-2': 'xy' },
+  3: { '0': 'z³', '1': 'xz²', '-1': 'yz²', '2': 'z(x²−y²)', '-2': 'xyz', '3': 'x(x²−3y²)', '-3': 'y(3x²−y²)' }
+};
+function signed(m) { return m > 0 ? '+' + m : m < 0 ? '−' + (-m) : '0'; }
+function stateLabel(n, l, m, basis) {
+  const base = n + LETTERS[l];
+  if (l === 0) return base;
+  if (basis === 'real') {
+    const nm = REAL_NAMES[l] && REAL_NAMES[l][String(m)];
+    if (nm) return base + ' ' + nm;
+    return base + (m === 0 ? ', m = 0' : m > 0 ? ', cos ' + m + 'φ' : ', sin ' + (-m) + 'φ');
+  }
+  return base + ', m = ' + signed(m);
+}
+
+/* ---------------------------------------------------------------------------
+   Self-test: every check compares this code against a result known exactly.
+   Sampling checks use a fixed seed, so the outcome is the same on every load.
+   ------------------------------------------------------------------------- */
+function selfTests() {
+  const T = [];
+  const R = (name, ok, detail) => ({ name, ok: !!ok, detail });
+  const nl = [];
+  for (let n = 1; n <= N_MAX; n++) for (let l = 0; l < n; l++) nl.push([n, l]);
+
+  T.push(() => { // 1. radial normalisation
+    let worst = 0;
+    for (const [n, l] of nl) worst = Math.max(worst, Math.abs(buildState(n, l, 0, 'complex').norm - 1));
+    return R('Every radial function is normalised (all 21, n up to 6)', worst < 1e-4, 'largest error ' + worst.toExponential(1));
+  });
+  T.push(() => { // 2. mean radius
+    let worst = 0;
+    for (const [n, l] of nl) { const s = buildState(n, l, 0, 'complex'); worst = Math.max(worst, Math.abs(s.rMeanNumeric / s.rMean - 1)); }
+    const r1s = buildState(1, 0, 0, 'complex').rMeanNumeric;
+    return R('Average distance matches (3n² − l(l+1))/2', worst < 1e-4 && Math.abs(r1s - 1.5) < 1e-4, '1s gives ' + r1s.toFixed(5) + ' Bohr radii, exact value 1.5');
+  });
+  T.push(() => { // 3. closed forms
+    const e = Math.exp, q = Math.sqrt;
+    const forms = [
+      [1, 0, r => 2 * e(-r)],
+      [2, 0, r => (2 - r) * e(-r / 2) / (2 * q(2))],
+      [2, 1, r => r * e(-r / 2) / (2 * q(6))],
+      [3, 0, r => 2 * (27 - 18 * r + 2 * r * r) * e(-r / 3) / (81 * q(3))],
+      [3, 1, r => 4 * (6 * r - r * r) * e(-r / 3) / (81 * q(6))],
+      [3, 2, r => 4 * r * r * e(-r / 3) / (81 * q(30))]
+    ];
+    let worst = 0;
+    for (const [n, l, f] of forms) for (const r of [0, 0.3, 1.7, 4.2, 9.5, 17]) worst = Math.max(worst, Math.abs(radialR(n, l, r) - f(r)));
+    return R('Radial functions match the textbook formulas for 1s to 3d', worst < 1e-12, 'largest difference ' + worst.toExponential(1));
+  });
+  T.push(() => { // 4. radial orthogonality
+    let worst = 0;
+    for (let l = 0; l < N_MAX; l++) for (let n = l + 1; n <= N_MAX; n++) for (let n2 = n + 1; n2 <= N_MAX; n2++) {
+      const v = simpson(r => r * r * radialR(n, l, r) * radialR(n2, l, r), 0, buildState(n2, l, 0, 'complex').rMax, 6000);
+      worst = Math.max(worst, Math.abs(v));
+    }
+    return R('Different shells with the same shape do not overlap', worst < 1e-6, 'largest overlap ' + worst.toExponential(1));
+  });
+  T.push(() => { // 5. radial nodes
+    let bad = 0;
+    for (const [n, l] of nl) {
+      const s = buildState(n, l, 0, 'complex');
+      let peak = 0; for (let i = 0; i <= NR; i++) peak = Math.max(peak, Math.abs(s.R[i]));
+      let nodes = 0, prev = 0;
+      for (let i = 1; i <= NR; i++) {
+        const v = s.R[i]; if (Math.abs(v) < 1e-10 * peak) continue;
+        if (prev !== 0 && (v > 0) !== (prev > 0)) nodes++;
+        prev = v;
+      }
+      if (nodes !== n - l - 1) bad++;
+    }
+    return R('Radial node count is n − l − 1 for every state', bad === 0, bad === 0 ? 'all 21 correct' : bad + ' wrong');
+  });
+  T.push(() => { // 6. spherical harmonics orthonormal
+    let worst = 0;
+    for (let m = 0; m < N_MAX; m++) for (let l = m; l < N_MAX; l++) for (let l2 = l; l2 < N_MAX; l2++) {
+      const v = TWO_PI * simpson(th => thetaLM(l, m, th) * thetaLM(l2, m, th) * Math.sin(th), 0, Math.PI, 2000);
+      worst = Math.max(worst, Math.abs(v - (l === l2 ? 1 : 0)));
+    }
+    return R('Angular functions are normalised and mutually orthogonal', worst < 1e-8, 'largest error ' + worst.toExponential(1));
+  });
+  T.push(() => { // 7. Y_lm closed forms, signs included
+    const q = Math.sqrt, P = Math.PI, th = 0.7, s = Math.sin(th), c = Math.cos(th);
+    const forms = [
+      [0, 0, 1 / q(4 * P)], [1, 0, q(3 / (4 * P)) * c], [1, 1, -q(3 / (8 * P)) * s], [1, -1, q(3 / (8 * P)) * s],
+      [2, 0, q(5 / (16 * P)) * (3 * c * c - 1)], [2, 1, -q(15 / (8 * P)) * s * c], [2, 2, q(15 / (32 * P)) * s * s],
+      [3, 0, q(7 / (16 * P)) * (5 * c * c * c - 3 * c)], [3, 3, -q(35 / (64 * P)) * s * s * s]
+    ];
+    let worst = 0;
+    for (const [l, m, v] of forms) worst = Math.max(worst, Math.abs(thetaLM(l, m, th) - v));
+    const px = thetaEff(1, 1, 'real', th) * Math.SQRT2, pxExact = q(3 / (4 * P)) * s;   // p_x along +x
+    worst = Math.max(worst, Math.abs(px - pxExact));
+    return R('Angular functions match the textbook formulas, signs included', worst < 1e-12, 'largest difference ' + worst.toExponential(1));
+  });
+  T.push(() => { // 8. angular nodes
+    let bad = 0;
+    for (let l = 0; l < N_MAX; l++) for (let m = 0; m <= l; m++) {
+      let nodes = 0, prev = 0;
+      for (let j = 1; j < 2000; j++) {
+        const v = thetaLM(l, m, j * Math.PI / 2000); if (Math.abs(v) < 1e-12) continue;
+        if (prev !== 0 && (v > 0) !== (prev > 0)) nodes++;
+        prev = v;
+      }
+      if (nodes !== l - m) bad++;
+    }
+    return R('Angular node count is l in total (l − |m| cones, |m| planes)', bad === 0, bad === 0 ? 'all 21 correct' : bad + ' wrong');
+  });
+  T.push(() => { // 9. 3D normalisation of a mixture, through the same lookup tables the sampler uses
+    const sys = makeSystem({ n: 1, l: 0, m: 0 }, { n: 2, l: 1, m: 0 }, 0.5, 'complex'), tau = [0.3, 1.1], o = [0, 0];
+    const NRq = 700, NTq = 240, rm = sys.B.rMax, hr = rm / NRq, ht = Math.PI / NTq;
+    let tot = 0;
+    for (let i = 0; i < NRq; i++) for (let j = 0; j < NTq; j++) {
+      const r = (i + 0.5) * hr, th = (j + 0.5) * ht;
+      evalSystem(sys, tau, r, th, 0, o);
+      tot += (o[0] * o[0] + o[1] * o[1]) * r * r * Math.sin(th);
+    }
+    tot *= hr * ht * TWO_PI;
+    return R('A mixed state still adds up to exactly one electron', Math.abs(tot - 1) < 2e-3, 'total probability ' + tot.toFixed(5));
+  });
+  T.push(() => { // 10. sampler against P(r), single state
+    const sys = makeSystem({ n: 3, l: 1, m: 0 }, null, 0, 'complex'), N = 40000, bins = 24, rng = mulberry32(20261224);
+    const xyz = new Float64Array(N * 3); sample(sys, [0, 0], N, rng, xyz, 0);
+    const edge = sys.rDisp, cnt = new Float64Array(bins + 1);
+    for (let i = 0; i < N; i++) { const r = Math.hypot(xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]); cnt[Math.min(bins, Math.floor(r / edge * bins))]++; }
+    let chi = 0, dof = 0, acc = 0, accN = 0;
+    for (let b = 0; b <= bins; b++) {
+      const lo = b * edge / bins, hi = b === bins ? sys.A.rMax : (b + 1) * edge / bins;
+      acc += N * simpson(r => radialP(sys, [0, 0], r), lo, hi, 400); accN += cnt[b];
+      if (acc >= 20 || b === bins) { if (acc > 0) { chi += (accN - acc) * (accN - acc) / acc; dof++; } acc = 0; accN = 0; }
+    }
+    dof -= 1;
+    return R('40,000 simulated measurements of 3p follow the predicted distances', chi / dof < 2, 'chi-square per degree of freedom ' + (chi / dof).toFixed(2) + ' (should be near 1)');
+  });
+  T.push(() => { // 11. sampler against a known interference term
+    const exact = 128 * Math.SQRT2 / 243, N = 40000;
+    const sys = makeSystem({ n: 1, l: 0, m: 0 }, { n: 2, l: 1, m: 0 }, 0.5, 'complex');
+    const run = (tau, seed) => {
+      const xyz = new Float64Array(N * 3); sample(sys, tau, N, mulberry32(seed), xyz, 0);
+      let s = 0, s2 = 0; for (let i = 0; i < N; i++) { const z = xyz[3 * i + 2]; s += z; s2 += z * z; }
+      const mean = s / N; return [mean, Math.sqrt((s2 / N - mean * mean) / N)];
+    };
+    const [m0, e0] = run([0, 0], 11), [m1, e1] = run([0, Math.PI], 12);
+    const ok = Math.abs(m0 - exact) < 5 * e0 && Math.abs(m1 + exact) < 5 * e1;
+    return R('1s + 2p leans the right way, by the right amount, and swings back', ok,
+      'average height ' + m0.toFixed(3) + ' then ' + m1.toFixed(3) + ' Bohr radii, exact ±' + exact.toFixed(4));
+  });
+  T.push(() => { // 12. azimuthal sampling for a standing orbital
+    const sys = makeSystem({ n: 2, l: 1, m: 1 }, null, 0, 'real'), N = 20000, xyz = new Float64Array(N * 3);
+    sample(sys, [0, 0], N, mulberry32(5), xyz, 0);
+    let k = 0; for (let i = 0; i < N; i++) { const x = xyz[3 * i], y = xyz[3 * i + 1]; if (Math.abs(x) > Math.abs(y)) k++; }
+    const p = 0.5 + 1 / Math.PI, f = k / N, se = Math.sqrt(p * (1 - p) / N);
+    return R('The 2p x orbital points along x', Math.abs(f - p) < 5 * se, (100 * f).toFixed(1) + '% of measurements nearer the x axis, exact ' + (100 * p).toFixed(1) + '%');
+  });
+  T.push(() => { // 13. units
+    const dE = (0.5 - 0.125) * HARTREE_EV, lam = EV_NM / dE, per = TWO_PI / 0.375 * AU_ATTOSECONDS;
+    return R('The 1s to 2p energy gap comes out as the Lyman-alpha line', Math.abs(lam / 121.567 - 1) < 2e-3 && Math.abs(per - 405.3) < 0.5,
+      dE.toFixed(3) + ' eV, ' + lam.toFixed(1) + ' nm, one swing every ' + per.toFixed(0) + ' attoseconds');
+  });
+  return T;
+}
+function runSelfTest() { return selfTests().map(f => f()); }
+
+root.QM = {
+  HARTREE_EV, A0_ANGSTROM, AU_ATTOSECONDS, EV_NM, LETTERS, N_MAX, NR, NT,
+  radialR, thetaLM, thetaEff, kindOf, legendre, laguerre, buildState, makeSystem, phases,
+  evalState, evalSystem, radialP, meanRadius, sample, simpson, mulberry32, stateLabel, signed, selfTests, runSelfTest
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+/* If the 3D library never arrives (offline, or a blocker), say so instead of showing a black page. */
+setTimeout(function () {
+  if (window.__qmBooted) return;
+  var f = document.getElementById('fatal');
+  f.textContent = 'The 3D library (three.js, from cdn.jsdelivr.net) did not load. Check the connection or any content blocker, then reload.';
+  f.hidden = false;
+}, 9000);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* The name lives here, in <title>, and in the <meta> tags at the top of this file. */
+const APP_NAME = 'Quantum Markets';
+
+const QM = window.QM;
+const $ = id => document.getElementById(id);
+const TEXN = 2048, MAX_DOTS = 200000, HB = 240, PROBE_N = 16, FOV = 38;
+const TAN_HALF = Math.tan(FOV * Math.PI / 360);
+const params = new URLSearchParams(location.search);
+const MANUAL = params.has('manual');                       // test hook: no animation loop
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fatal(msg) { const f = $('fatal'); f.textContent = msg; f.hidden = false; }
+const minus = s => String(s).replace(/-/g, '−');
+const nf = (v, d = 2) => minus(v.toFixed(d));
+const int = v => Math.round(v).toLocaleString('en-US');
+function fmtTime(au) {
+  const as = au * QM.AU_ATTOSECONDS;
+  if (as < 999.5) return as.toFixed(0) + ' as';
+  if (as < 999.5e3) return (as / 1e3).toFixed(2) + ' fs';
+  return (as / 1e6).toFixed(2) + ' ps';
+}
+
+/* ------------------------------------------------------------------ state */
+const ui = {
+  mode: 'psi', A: { n: 3, l: 2, m: 0 }, B: { n: 2, l: 1, m: 0 }, superpose: false, mix: 0.5, basis: 'complex',
+  playing: !reduced, speed: 1, t: 0, exposure: 1,
+  slice: false, sliceAxis: 'y', sliceFlip: false, slicePos: 0,
+  axes: true, rotate: !reduced, ghost: false, auto: false
+};
+let sys = null, dirty = true, plotDirty = true, statsDirty = true, overlayDirty = true;
+
+function clampState(s) {
+  s.n = Math.min(QM.N_MAX, Math.max(1, Math.round(s.n) || 1));
+  s.l = Math.min(s.n - 1, Math.max(0, Math.round(s.l) || 0));
+  s.m = Math.min(s.l, Math.max(-s.l, Math.round(s.m) || 0));
+}
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const p = v => { const a = (v || '').split('.').map(Number); return a.length === 3 && a.every(Number.isFinite) ? { n: a[0], l: a[1], m: a[2] } : null; };
+  const a = p(h.get('a')), b = p(h.get('b'));
+  if (a) ui.A = a;
+  if (b) { ui.B = b; ui.superpose = true; }
+  if (h.get('mix') !== null) ui.mix = Math.min(1, Math.max(0, (+h.get('mix') || 0) / 100));
+  if (h.get('set') === 'standing') ui.basis = 'real';
+  if (h.get('view') === 'observed') ui.mode = 'obs';
+}
+function writeHash() {
+  const q = s => s.n + '.' + s.l + '.' + s.m;
+  let h = 'a=' + q(ui.A);
+  if (ui.superpose) h += '&b=' + q(ui.B) + '&mix=' + Math.round(ui.mix * 100);
+  if (ui.basis === 'real') h += '&set=standing';
+  if (ui.mode === 'obs') h += '&view=observed';
+  try { history.replaceState(null, '', '#' + h); } catch (e) { /* sandboxed frames may refuse */ }
+}
+
+/* --------------------------------------------------------------- renderer */
+const canvas = $('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+} catch (e) {
+  fatal('This page draws with WebGL 2, and this browser or device would not start it.');
+  throw e;
+}
+renderer.setClearColor(0x000000, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 4000);
+camera.up.set(0, 0, 1);                                    // z is the axis the quantum numbers refer to
+const VIEW_DIR = new THREE.Vector3(0.9, -2.0, 0.85).normalize();
+camera.position.copy(VIEW_DIR).multiplyScalar(20);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotateSpeed = 0.55;
+controls.addEventListener('change', () => { dirty = true; overlayDirty = true; });
+controls.addEventListener('start', () => {
+  if (ui.rotate) { ui.rotate = false; controls.autoRotate = false; $('rotate').checked = false; }
+});
+
+/* ---------------------------------------------------------------- shaders */
+const PSI_GLSL = /* glsl */`
+uniform sampler2D uRad;      // r: R_A(r), g: R_B(r), each divided by its own peak
+uniform sampler2D uAng;      // r: Theta_A(theta), g: Theta_B(theta), same
+uniform float uRmax;
+uniform vec2 uAmp, uM, uPhase, uTexK;
+uniform ivec2 uKind;
+vec2 term(float a, float m, int kind, float ph, float tau){
+  if(kind == 0){ float g = m*ph + tau; return a*vec2(cos(g), sin(g)); }
+  float s = (kind == 1) ? cos(m*ph) : sin(m*ph);
+  return (a*1.41421356*s)*vec2(cos(tau), sin(tau));
+}
+// The wavefunction at p, as (real, imaginary), scaled so that a typical density is about 1.
+vec2 psiAt(vec3 p){
+  float r = length(p);
+  float u = r/uRmax;
+  if(u >= 1.0) return vec2(0.0);
+  float th = acos(clamp(p.z/max(r, 1e-7), -1.0, 1.0));
+  vec2 R = texture2D(uRad, vec2(u*uTexK.x + uTexK.y, 0.5)).rg;
+  vec2 T = texture2D(uAng, vec2(th*0.31830989*uTexK.x + uTexK.y, 0.5)).rg;
+  float ph = atan(p.y, abs(p.x) < 1e-9 ? 1e-9 : p.x);
+  vec2 a = uAmp*R*T;
+  return term(a.x, uM.x, uKind.x, ph, uPhase.x) + term(a.y, uM.y, uKind.y, ph, uPhase.y);
+}`;
+
+const shared = {
+  uRad: { value: null }, uAng: { value: null }, uRmax: { value: 1 },
+  uAmp: { value: new THREE.Vector2(1, 0) }, uM: { value: new THREE.Vector2() }, uKind: { value: new THREE.Vector2() },
+  uPhase: { value: new THREE.Vector2() }, uTexK: { value: new THREE.Vector2((TEXN - 1) / TEXN, 0.5 / TEXN) }
+};
+const clipU = { uClipOn: { value: 0 }, uClip: { value: new THREE.Vector4(0, -1, 0, 0) } };
+
+const volMat = new THREE.ShaderMaterial({
+  uniforms: Object.assign({ uExposure: { value: 2 }, uStepK: { value: 0.05 }, uStepMin: { value: 1 / 260 }, uSeed: { value: 0 } }, shared, clipU),
+  vertexShader: /* glsl */`
+    varying vec3 vWorld;
+    void main(){ vec4 w = modelMatrix*vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: /* glsl */`
+    #define MAX_STEPS 240
+    ${PSI_GLSL}
+    uniform float uExposure, uStepK, uStepMin, uSeed;
+    uniform int uClipOn; uniform vec4 uClip;
+    varying vec3 vWorld;
+    float ign(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+    // Phase to colour through OKLab, so every phase reads equally bright. E is the opacity-weighted
+    // sum of unit phasors along the ray; where opposite phases overlap it shrinks and the colour fades to white.
+    vec3 phaseRGB(vec2 E, float W){
+      vec2 ab = (0.135/max(W, 1e-4))*vec2(E.x*0.8191520 - E.y*0.5735764, E.x*0.5735764 + E.y*0.8191520);
+      float L = 0.74 + 0.10*W;
+      float l = L + 0.3963377774*ab.x + 0.2158037573*ab.y;
+      float m = L - 0.1055613458*ab.x - 0.0638541728*ab.y;
+      float s = L - 0.0894841775*ab.x - 1.2914855480*ab.y;
+      l = l*l*l; m = m*m*m; s = s*s*s;
+      vec3 lin = vec3( 4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
+                      -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
+                      -0.0041960863*l - 0.7034186147*m + 1.7076147010*s);
+      return pow(clamp(lin, 0.0, 1.0), vec3(0.4545));
+    }
+    void main(){
+      vec3 ro = cameraPosition, rd = normalize(vWorld - cameraPosition);
+      float b = dot(ro, rd), c = dot(ro, ro) - uRmax*uRmax, h = b*b - c;
+      if(h <= 0.0) discard;
+      h = sqrt(h);
+      float t0 = max(-b - h, 0.0), t1 = -b + h;
+      if(uClipOn == 1){
+        float dn = dot(rd, uClip.xyz), on = dot(ro, uClip.xyz) - uClip.w;
+        if(abs(dn) < 1e-6){ if(on > 0.0) discard; }
+        else { float tc = -on/dn; if(dn > 0.0) t1 = min(t1, tc); else t0 = max(t0, tc); }
+      }
+      if(t1 <= t0) discard;
+      float jit = ign(gl_FragCoord.xy + uSeed), dsMin = uRmax*uStepMin;
+      float t = t0, T = 1.0; vec2 E = vec2(0.0);
+      for(int i = 0; i < MAX_STEPS; i++){
+        float ds = min(max(dsMin, length(ro + rd*t)*uStepK), t1 - t);
+        vec2 psi = psiAt(ro + rd*(t + ds*jit));
+        float rho = dot(psi, psi);
+        float a = 1.0 - exp(-rho*uExposure*ds/uRmax);
+        E += (T*a)*psi*inversesqrt(max(rho, 1e-30));
+        T *= 1.0 - a;
+        t += ds;
+        if(t >= t1 - 1e-5*uRmax || T < 0.012) break;
+      }
+      float W = 1.0 - T;
+      if(W < 0.003) discard;
+      gl_FragColor = vec4(phaseRGB(E, W)*W, W);
+    }`,
+  side: THREE.BackSide, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false
+});
+const volume = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), volMat);
+volume.frustumCulled = false; volume.renderOrder = 1;
+scene.add(volume);
+
+const POINT_VERT = /* glsl */`
+  uniform float uSize, uScale, uMinPx; uniform vec4 uClip; varying float vClip;
+  void main(){
+    vec4 mv = modelViewMatrix*vec4(position, 1.0);
+    gl_Position = projectionMatrix*mv;
+    gl_PointSize = max(uMinPx, uSize*uScale/max(-mv.z, 1e-4));
+    vClip = dot(position, uClip.xyz) - uClip.w;
+  }`;
+const dotMat = new THREE.ShaderMaterial({
+  uniforms: Object.assign({ uSize: { value: 0.1 }, uScale: { value: 500 }, uMinPx: { value: 1.6 }, uOpacity: { value: 1 }, uColor: { value: new THREE.Color(0.93, 0.95, 1.0) } }, clipU),
+  vertexShader: POINT_VERT,
+  fragmentShader: /* glsl */`
+    uniform vec3 uColor; uniform float uOpacity; uniform int uClipOn; varying float vClip;
+    void main(){
+      if(uClipOn == 1 && vClip > 0.0) discard;
+      vec2 d = gl_PointCoord - 0.5; float r2 = dot(d, d);
+      if(r2 > 0.25) discard;
+      float a = smoothstep(0.25, 0.03, r2)*uOpacity;
+      gl_FragColor = vec4(uColor*a, a);
+    }`,
+  transparent: true, premultipliedAlpha: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false
+});
+const dotPos = new Float32Array(MAX_DOTS * 3);
+const dotAttr = new THREE.BufferAttribute(dotPos, 3); dotAttr.setUsage(THREE.DynamicDrawUsage);
+const dotGeo = new THREE.BufferGeometry(); dotGeo.setAttribute('position', dotAttr); dotGeo.setDrawRange(0, 0);
+const dots = new THREE.Points(dotGeo, dotMat); dots.frustumCulled = false; dots.renderOrder = 3; dots.visible = false;
+scene.add(dots);
+
+/* The newest measurement: a ring that closes onto the spot. */
+const flashMat = new THREE.ShaderMaterial({
+  uniforms: { uAge: { value: 1 }, uPx: { value: 40 } },
+  vertexShader: /* glsl */`uniform float uPx; void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); gl_PointSize = uPx; }`,
+  fragmentShader: /* glsl */`
+    uniform float uAge;
+    void main(){
+      float r = length(gl_PointCoord - 0.5)*2.0;
+      float ring = mix(0.95, 0.12, uAge);
+      float a = smoothstep(0.09, 0.0, abs(r - ring))*(1.0 - uAge) + smoothstep(0.16, 0.0, r);
+      if(a < 0.01) discard;
+      gl_FragColor = vec4(vec3(0.925, 0.898, 0.824)*a, a);
+    }`,
+  transparent: true, premultipliedAlpha: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false
+});
+const flashGeo = new THREE.BufferGeometry(); flashGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+const flash = new THREE.Points(flashGeo, flashMat); flash.frustumCulled = false; flash.renderOrder = 4; flash.visible = false;
+scene.add(flash);
+let flashAge = 1;
+
+/* Nucleus, axes, and the outline of the cutting plane. */
+const nucMat = new THREE.ShaderMaterial({
+  vertexShader: `void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); gl_PointSize = 5.0; }`,
+  fragmentShader: `void main(){ float r = length(gl_PointCoord - 0.5); if(r > 0.5) discard; float a = smoothstep(0.5, 0.2, r)*0.9; gl_FragColor = vec4(vec3(a), a); }`,
+  transparent: true, premultipliedAlpha: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false
+});
+const nucGeo = new THREE.BufferGeometry(); nucGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+const nucleus = new THREE.Points(nucGeo, nucMat); nucleus.frustumCulled = false; nucleus.renderOrder = 5;
+scene.add(nucleus);
+
+const axisGeo = new THREE.BufferGeometry();
+axisGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1]), 3));
+const axes = new THREE.LineSegments(axisGeo, new THREE.LineBasicMaterial({ color: 0x4a4c52, transparent: true, opacity: 0.75, depthTest: false, depthWrite: false }));
+axes.frustumCulled = false; axes.renderOrder = 0;
+scene.add(axes);
+
+const cutGeo = new THREE.BufferGeometry();
+cutGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 96), 3));
+const cutLine = new THREE.LineLoop(cutGeo, new THREE.LineBasicMaterial({ color: 0x8f8c84, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false }));
+cutLine.frustumCulled = false; cutLine.renderOrder = 2; cutLine.visible = false;
+scene.add(cutLine);
+
+/* Lookup textures: half floats, linearly filtered (part of core WebGL 2). */
+const radData = new Uint16Array(TEXN * 4), angData = new Uint16Array(TEXN * 4);
+function makeTex(data) {
+  const t = new THREE.DataTexture(data, TEXN, 1, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false;
+  t.needsUpdate = true; return t;
+}
+const radTex = makeTex(radData), angTex = makeTex(angData);
+shared.uRad.value = radTex; shared.uAng.value = angTex;
+const toHalf = THREE.DataUtils.toHalfFloat;
+const _ra = new Float32Array(TEXN), _rb = new Float32Array(TEXN), _ta = new Float32Array(TEXN), _tb = new Float32Array(TEXN);
+
+function setVolumeSystem(s) {
+  const A = s.A, B = s.B, R = s.rDisp;
+  let rsA = 1e-30, rsB = 1e-30, tsA = 1e-30, tsB = 1e-30;
+  for (let i = 0; i < TEXN; i++) {
+    const f = i / (TEXN - 1), r = f * R, th = f * Math.PI;
+    _ra[i] = QM.radialR(A.n, A.l, r); rsA = Math.max(rsA, Math.abs(_ra[i]));
+    _ta[i] = QM.thetaEff(A.l, A.m, A.basis, th); tsA = Math.max(tsA, Math.abs(_ta[i]));
+    if (B) {
+      _rb[i] = QM.radialR(B.n, B.l, r); rsB = Math.max(rsB, Math.abs(_rb[i]));
+      _tb[i] = QM.thetaEff(B.l, B.m, B.basis, th); tsB = Math.max(tsB, Math.abs(_tb[i]));
+    }
+  }
+  for (let i = 0; i < TEXN; i++) {
+    radData[4 * i] = toHalf(_ra[i] / rsA); radData[4 * i + 1] = B ? toHalf(_rb[i] / rsB) : 0;
+    angData[4 * i] = toHalf(_ta[i] / tsA); angData[4 * i + 1] = B ? toHalf(_tb[i] / tsB) : 0;
+  }
+  radTex.needsUpdate = true; angTex.needsUpdate = true;
+  const k = 1 / Math.sqrt(s.rhoRef);
+  shared.uAmp.value.set(s.cA * rsA * tsA * k, B ? s.cB * rsB * tsB * k : 0);
+  shared.uM.value.set(A.mEff, B ? B.mEff : 0);
+  shared.uKind.value.set(A.kind, B ? B.kind : 0);
+  shared.uRmax.value = R;
+  volume.scale.setScalar(R);
+}
+
+/* ------------------------------------------------------------ system glue */
+let dFit = 20, camTween = null;
+function fitDistance(s) {                                  // far enough that the cloud fits the narrower side of the window
+  const a = Math.min(1, camera.aspect || 1);
+  return (0.5 * s.rDisp + 0.5 * s.rFrame) * 1.3 / Math.sin(Math.atan(a * TAN_HALF));
+}
+function setCameraDistance(d) {
+  const v = camera.position.clone().sub(controls.target); v.setLength(d);
+  camera.position.copy(controls.target).add(v);
+}
+function currentTau() { return QM.phases(sys, ui.t); }
+function applyTime() { const tau = currentTau(); shared.uPhase.value.set(tau[0], tau[1]); }
+function densityMoves() { return !!sys.B && sys.dE > 0; }
+function rateAU() {                                         // atomic time units per second of wall clock
+  const w = sys.dE > 0 ? sys.dE : Math.abs(sys.A.E);
+  return (2 * Math.PI / w) / 8 * ui.speed;                  // one full swing (or one turn of the phase) every 8 s at 1x
+}
+
+function applySystem(opts) {
+  opts = opts || {};
+  clampState(ui.A); clampState(ui.B);
+  sys = QM.makeSystem(ui.A, ui.superpose ? ui.B : null, ui.superpose ? ui.mix : 0, ui.basis);
+  setVolumeSystem(sys);
+  applyTime();
+  const R = sys.rDisp;
+  axes.scale.setScalar(R * 0.92);
+  const old = dFit; dFit = fitDistance(sys);
+  camera.near = dFit * 0.002; camera.far = dFit * 80; camera.updateProjectionMatrix();
+  controls.minDistance = dFit * 0.04; controls.maxDistance = dFit * 7;
+  if (opts.snap || reduced || MANUAL) { camTween = null; setCameraDistance(dFit); }
+  else {
+    const cur = camera.position.distanceTo(controls.target);
+    camTween = { from: cur, to: cur * dFit / old, t: 0 };
+  }
+  updateSlice(); clearMeasurements(); updateDotLook(); syncControls(); updateFacts(); writeHash();
+  dirty = plotDirty = overlayDirty = true;
+}
+
+function updateSlice() {
+  const ax = ui.sliceAxis, base = ax === 'y' ? -1 : 1, sgn = ui.sliceFlip ? -base : base;
+  const n = new THREE.Vector3(ax === 'x' ? sgn : 0, ax === 'y' ? sgn : 0, ax === 'z' ? sgn : 0);
+  const c = -ui.slicePos * sys.rDisp;
+  clipU.uClip.value.set(n.x, n.y, n.z, c);
+  clipU.uClipOn.value = ui.slice ? 1 : 0;
+  const u = new THREE.Vector3(ax === 'x' ? 0 : 1, ax === 'x' ? 1 : 0, 0), v = new THREE.Vector3().crossVectors(n, u).normalize();
+  u.crossVectors(v, n).normalize();
+  const p = cutGeo.attributes.position, o = n.clone().multiplyScalar(c), rc = Math.sqrt(Math.max(0, sys.rDisp * sys.rDisp - c * c));
+  for (let i = 0; i < 96; i++) {
+    const a = i / 96 * 2 * Math.PI, ca = rc * Math.cos(a), sa = rc * Math.sin(a);
+    p.setXYZ(i, o.x + ca * u.x + sa * v.x, o.y + ca * u.y + sa * v.y, o.z + ca * u.z + sa * v.z);
+  }
+  p.needsUpdate = true;
+  cutLine.visible = ui.slice && rc > 0;
+  dirty = true;
+}
+
+/* ----------------------------------------------------------- measurements */
+const M = { total: 0, head: 0, hist: new Uint32Array(HB), sumR: 0, last: null, sig: '', tape: [], thCdf: new Float64Array(HB + 1), ks: 0, burst: 0 };
+const scratch = new Float32Array(3 * 4096);
+function signature() {
+  const q = s => s ? s.n + '.' + s.l + '.' + s.m : '-';
+  return q(sys.A) + '|' + q(sys.B) + '|' + sys.w.toFixed(4) + '|' + ui.basis + '|' + (densityMoves() ? ui.t.toFixed(6) : '');
+}
+function clearMeasurements() {
+  M.total = 0; M.head = 0; M.hist.fill(0); M.sumR = 0; M.last = null; M.tape.length = 0; M.ks = 0; M.burst = 0;
+  M.sig = sys ? signature() : '';
+  dotGeo.setDrawRange(0, 0); dotAttr.clearUpdateRanges();
+  flash.visible = false; flashAge = 1;
+  if (sys) {                                               // predicted cumulative chance at each bin edge, for the gap readout
+    const tau = currentTau(), sub = 4, h = sys.rDisp / (HB * sub);
+    let acc = 0, prev = 0; M.thCdf[0] = 0;
+    for (let i = 1; i <= HB * sub; i++) {
+      const p = QM.radialP(sys, tau, i * h); acc += 0.5 * (p + prev) * h; prev = p;
+      if (i % sub === 0) M.thCdf[i / sub] = acc;
+    }
+  }
+  statsDirty = plotDirty = dirty = true;
+  renderTape(); updateCaption();
+}
+function updateDotLook() {
+  const lg = Math.log10(1 + M.total);
+  dotMat.uniforms.uSize.value = 0.0062 * dFit / (1 + 0.5 * lg);
+  dotMat.uniforms.uOpacity.value = Math.min(1, Math.max(0.12, 1.25 - 0.22 * lg));
+}
+function measure(count) {
+  if (ui.mode !== 'obs') setMode('obs');
+  const tau = currentTau(), start = M.head, R = sys.rDisp;
+  let left = count, x = 0, y = 0, z = 0, r = 0;
+  while (left > 0) {
+    const nb = Math.min(left, 4096);
+    QM.sample(sys, tau, nb, Math.random, scratch, 0);
+    for (let i = 0; i < nb; i++) {
+      x = scratch[3 * i]; y = scratch[3 * i + 1]; z = scratch[3 * i + 2];
+      const k = M.head * 3; dotPos[k] = x; dotPos[k + 1] = y; dotPos[k + 2] = z;
+      M.head = (M.head + 1) % MAX_DOTS;
+      r = Math.sqrt(x * x + y * y + z * z); M.sumR += r;
+      const b = Math.floor(r / R * HB); if (b < HB) M.hist[b]++;
+    }
+    left -= nb;
+  }
+  M.total += count;
+  if (count >= MAX_DOTS) dotAttr.clearUpdateRanges();
+  else if (start + count <= MAX_DOTS) dotAttr.addUpdateRange(start * 3, count * 3);
+  else { dotAttr.addUpdateRange(start * 3, (MAX_DOTS - start) * 3); dotAttr.addUpdateRange(0, M.head * 3); }
+  dotAttr.needsUpdate = true;
+  dotGeo.setDrawRange(0, Math.min(M.total, MAX_DOTS));
+  const th = Math.acos(Math.max(-1, Math.min(1, z / Math.max(r, 1e-12)))) * 180 / Math.PI;
+  const ph = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  M.last = { r, th, ph };
+  M.tape.unshift('<span>No. ' + int(M.total) + ' <em>r</em> ' + r.toFixed(2) + ' a<sub>0</sub> <em>θ</em> ' + th.toFixed(0) + '° <em>φ</em> ' + ph.toFixed(0) + '°</span>');
+  if (M.tape.length > 14) M.tape.length = 14;
+  flashGeo.attributes.position.setXYZ(0, x, y, z); flashGeo.attributes.position.needsUpdate = true;
+  flash.visible = true; flashAge = 0;
+  updateDotLook();
+  if (M.total === count) updateCaption();
+  statsDirty = plotDirty = dirty = true;
+  if (!ui.auto) { renderTape(); }
+}
+function renderTape() { $('tapeText').innerHTML = M.tape.length ? M.tape.join('') : '<span>The tape prints one line per measurement.</span>'; }
+function updateStats() {
+  statsDirty = false;
+  if (ui.mode !== 'obs') { $('plotNote').textContent = 'The curve is the prediction. Measurements pile up underneath it in Observed.'; return; }
+  if (!M.total) { $('plotNote').textContent = 'The curve is the prediction. Bars will show what you measure.'; const f0 = $('fCount'); if (f0) f0.textContent = '0'; return; }
+  let acc = 0, d = 0;
+  for (let b = 0; b < HB; b++) { acc += M.hist[b]; d = Math.max(d, Math.abs(acc / M.total - M.thCdf[b + 1])); }
+  M.ks = d;
+  const mean = M.sumR / M.total, pred = QM.meanRadius(sys, currentTau());
+  $('plotNote').textContent = int(M.total) + (M.total === 1 ? ' atom' : ' atoms') + ' measured. Average distance ' + mean.toFixed(2) + ' a₀, predicted ' + pred.toFixed(2) +
+    '.' + (M.total >= 20 ? ' Largest gap between tally and prediction: ' + (100 * d).toFixed(d < 0.01 ? 2 : 1) + '%.' : '') + (M.total > MAX_DOTS ? ' Showing the latest ' + int(MAX_DOTS) + ' grains.' : '');
+  const fc = $('fCount'); if (fc) fc.textContent = int(M.total);
+}
+
+/* ------------------------------------------------------------- 2D drawing */
+function oklch(alpha) {                                     // same mapping as phaseRGB in the shader, at full opacity
+  const C = 0.135, h = alpha + 35 * Math.PI / 180, L = 0.84, a = C * Math.cos(h), b = C * Math.sin(h);
+  let l = L + 0.3963377774 * a + 0.2158037573 * b, m = L - 0.1055613458 * a - 0.0638541728 * b, s = L - 0.0894841775 * a - 1.2914855480 * b;
+  l = l * l * l; m = m * m * m; s = s * s * s;
+  const g = v => Math.round(255 * Math.pow(Math.min(1, Math.max(0, v)), 0.4545));
+  return [g(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), g(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), g(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)];
+}
+function drawWheel() {
+  const c = $('wheel'), ctx = c.getContext('2d'), S = c.width, cx = S / 2, R1 = S * 0.33, R0 = S * 0.2;
+  const img = ctx.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = x + 0.5 - cx, dy = cx - (y + 0.5), r = Math.hypot(dx, dy);
+    const a = Math.min(1, Math.max(0, R1 - r + 0.5)) * Math.min(1, Math.max(0, r - R0 + 0.5));
+    if (a <= 0) continue;
+    const col = oklch(Math.atan2(dy, dx)), k = 4 * (y * S + x);
+    img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = 255 * a;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.fillStyle = '#c9c4b8'; ctx.font = 'italic ' + (S * 0.15) + 'px "STIX Two Text", Cambria, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('+', cx + S * 0.43, cx); ctx.fillText('−', cx - S * 0.43, cx); ctx.fillText('+i', cx, cx - S * 0.43); ctx.fillText('−i', cx, cx + S * 0.43);
+}
+
+const plot = $('plot'), pctx = plot.getContext('2d');
+function sizePlot() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = plot.clientWidth || 276, h = plot.clientHeight || 150;
+  plot.width = Math.round(w * dpr); plot.height = Math.round(h * dpr); plotDirty = true;
+}
+function niceStep(span, target) {
+  const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function drawPlot() {
+  plotDirty = false;
+  const W = plot.width, H = plot.height, dpr = W / (plot.clientWidth || 276), ctx = pctx;
+  const L = 6 * dpr, Rr = 6 * dpr, T = 8 * dpr, B = 20 * dpr, w = W - L - Rr, h = H - T - B, R = sys.rDisp, tau = currentTau();
+  ctx.clearRect(0, 0, W, H);
+  const NP = 260, ys = new Float64Array(NP + 1); let yMax = 0;
+  for (let i = 0; i <= NP; i++) { ys[i] = QM.radialP(sys, tau, i / NP * R); yMax = Math.max(yMax, ys[i]); }
+  const showBars = ui.mode === 'obs' && M.total > 0, NBAR = 60, per = HB / NBAR, bw = R / NBAR;
+  let bars = null, barMax = 0;
+  if (showBars) {
+    bars = new Float64Array(NBAR);
+    for (let b = 0; b < HB; b++) bars[Math.floor(b / per)] += M.hist[b];
+    for (let b = 0; b < NBAR; b++) { bars[b] /= M.total * bw; barMax = Math.max(barMax, bars[b]); }
+  }
+  const top = Math.max(yMax, Math.min(barMax, 2.2 * yMax)) * 1.08, X = r => L + r / R * w, Y = v => T + h - Math.min(1, v / top) * h;
+  if (bars) {
+    ctx.fillStyle = 'rgba(236,240,250,0.30)';
+    for (let b = 0; b < NBAR; b++) { const y = Y(bars[b]); ctx.fillRect(X(b * bw) + 0.5 * dpr, y, w / NBAR - dpr, T + h - y); }
+  }
+  ctx.strokeStyle = '#2b2d31'; ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(L, T + h + 0.5); ctx.lineTo(L + w, T + h + 0.5); ctx.stroke();
+  ctx.fillStyle = '#98948b'; ctx.font = (11 * dpr) + 'px -apple-system, "Helvetica Neue", "Segoe UI", sans-serif'; ctx.textBaseline = 'top'; ctx.textAlign = 'center';
+  const step = niceStep(R, 5);
+  for (let v = 0; v <= R + 1e-9; v += step) {
+    const x = X(v); ctx.beginPath(); ctx.moveTo(x, T + h); ctx.lineTo(x, T + h + 3 * dpr); ctx.stroke();
+    ctx.textAlign = v === 0 ? 'left' : 'center';
+    if (x < L + w - 26 * dpr) ctx.fillText(String(+v.toFixed(3)), x, T + h + 5 * dpr);
+  }
+  ctx.textAlign = 'right'; ctx.fillText('a₀', L + w, T + h + 5 * dpr);
+  const mr = QM.meanRadius(sys, tau), xm = X(mr);
+  ctx.setLineDash([2 * dpr, 3 * dpr]); ctx.beginPath(); ctx.moveTo(xm, T); ctx.lineTo(xm, T + h); ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign = xm > L + w * 0.75 ? 'right' : 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('average', xm + (xm > L + w * 0.75 ? -4 : 4) * dpr, T);
+  ctx.strokeStyle = '#ebe6d9'; ctx.lineWidth = 1.4 * dpr; ctx.lineJoin = 'round'; ctx.beginPath();
+  for (let i = 0; i <= NP; i++) { const x = X(i / NP * R), y = Y(ys[i]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  ctx.stroke();
+}
+
+function updateFacts() {
+  const A = sys.A, B = sys.B, EV = QM.HARTREE_EV, lab = s => QM.stateLabel(s.n, s.l, s.m, s.basis), rows = [];
+  const ev = s => nf(s.E * EV, 2) + ' eV';
+  if (ui.mode === 'obs') rows.push(['Atoms measured', '<span class="big" id="fCount">' + int(M.total) + '</span>']);
+  if (!B) {
+    rows.push(['State', '<span class="big">' + lab(A) + '</span>']);
+    rows.push(['Energy', ev(A)]);
+    rows.push(['Average distance', '<span id="fMean"></span>']);
+    rows.push(['Nodes', (A.n - A.l - 1) + ' radial, ' + A.l + ' angular']);
+    rows.push(['Density', 'holds still; only the phase turns']);
+  } else {
+    const pa = Math.round((1 - sys.w) * 100), pb = 100 - pa;
+    rows.push(['State', '<span class="big">' + lab(A) + ' + ' + lab(B) + '</span>']);
+    rows.push(['Energy', A.E === B.E ? ev(A) : 'not settled: ' + ev(A) + ' (' + pa + '%) or ' + ev(B) + ' (' + pb + '%) when measured']);
+    rows.push(['Average distance', '<span id="fMean"></span>']);
+    if (sys.dE > 0) {
+      const gap = sys.dE * EV;
+      rows.push(['Density', 'moves, one full swing every ' + fmtTime(2 * Math.PI / sys.dE)]);
+      rows.push(['Energy gap', gap.toFixed(gap < 1 ? 3 : 2) + ' eV, the colour of ' + (QM.EV_NM / gap).toFixed(gap < 1 ? 0 : 1) + ' nm light']);
+    } else rows.push(['Density', 'holds still: both parts have the same energy']);
+  }
+  $('facts').innerHTML = rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+  updateMeanFact();
+}
+function updateMeanFact() {
+  const el = $('fMean'); if (!el) return;
+  const v = QM.meanRadius(sys, currentTau());
+  el.textContent = v.toFixed(2) + ' a₀ (' + (v * QM.A0_ANGSTROM).toFixed(2) + ' Å)';
+}
+function updateClock() {
+  $('clock').textContent = 't = ' + fmtTime(ui.t);
+  if (sys.sameAng && sys.dE > 0) updateMeanFact();
+}
+function updateCaption() {
+  $('lede').textContent = ui.mode === 'psi' ? 'Hydrogen’s one electron, before anyone looks.' : 'Hydrogen’s one electron, one look at a time.';
+  $('caption').textContent = ui.mode === 'psi'
+    ? 'This is not the electron. It is the wavefunction: brighter where the electron is more likely to be found, coloured by phase. ' + (matchMedia('(pointer: coarse)').matches ? 'Tap Observed to measure it.' : 'Press space to measure it.')
+    : (M.total ? 'Each grain is one measurement on a freshly prepared atom. A measurement returns a place and nothing else, so grains have no colour.'
+               : 'Nothing has been measured yet. Each measurement uses up one atom and returns a single place.');
+  $('timeNote').textContent = ui.mode === 'obs' ? 'The clock is stopped at ' + fmtTime(ui.t) + ' so every atom is measured at the same moment.' : '';
+}
+
+/* Scale bar and axis letters follow the camera. */
+const _v = new THREE.Vector3();
+function updateOverlay() {
+  overlayDirty = false;
+  const W = canvas.clientWidth, H = canvas.clientHeight, d = camera.position.distanceTo(controls.target), wpp = 2 * d * TAN_HALF / H;
+  const cands = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
+  let Lw = cands[0]; for (const c of cands) { if (c / wpp <= 130) Lw = c; }
+  $('scaleBar').style.width = Math.max(8, Lw / wpp).toFixed(1) + 'px';
+  $('scaleText').textContent = Lw + ' a₀ (' + (Lw * QM.A0_ANGSTROM).toPrecision(3) + ' Å)';
+  const R = sys.rDisp * 0.99, tips = [[R, 0, 0, 'axX'], [0, R, 0, 'axY'], [0, 0, R, 'axZ']];
+  for (const t of tips) {
+    const el = $(t[3]); _v.set(t[0], t[1], t[2]).project(camera);
+    const on = ui.axes && _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05;
+    el.style.display = on ? '' : 'none';
+    if (on) el.style.transform = 'translate(' + ((_v.x * 0.5 + 0.5) * W - 4).toFixed(1) + 'px,' + ((-_v.y * 0.5 + 0.5) * H - 10).toFixed(1) + 'px)';
+  }
+}
+
+/* --------------------------------------------------------------- controls */
+const HINTS = { n: 'size and energy', l: 'shape', m: 'tilt and twist' };
+function buildSteppers(st) {
+  $('q' + st).innerHTML = ['n', 'l', 'm'].map(q =>
+    '<div class="q"><span class="sym">' + q + '</span><span class="hint" id="' + st + q + 'h">' + HINTS[q] + '</span><span class="ctl">' +
+    '<button data-st="' + st + '" data-q="' + q + '" data-d="-1" aria-label="Lower ' + q + '">−</button>' +
+    '<output id="' + st + q + '"></output>' +
+    '<button data-st="' + st + '" data-q="' + q + '" data-d="1" aria-label="Raise ' + q + '">+</button></span></div>').join('');
+}
+function syncControls() {
+  for (const st of ['A', 'B']) {
+    const s = ui[st];
+    $(st + 'n').textContent = s.n; $(st + 'l').textContent = s.l; $(st + 'm').textContent = QM.signed(s.m);
+    $(st + 'lh').innerHTML = 'shape, called <i class="sym">' + QM.LETTERS[s.l] + '</i>';
+    const lim = { n: [1, QM.N_MAX], l: [0, s.n - 1], m: [-s.l, s.l] };
+    document.querySelectorAll('button[data-st="' + st + '"]').forEach(b => { const q = b.dataset.q, d = +b.dataset.d; b.disabled = d < 0 ? s[q] <= lim[q][0] : s[q] >= lim[q][1]; });
+  }
+  $('superpose').checked = ui.superpose; $('mixBox').hidden = !ui.superpose;
+  $('mix').value = Math.round(ui.mix * 100); $('mixOut').textContent = Math.round(ui.mix * 100) + '%';
+  $('basis').value = ui.basis;
+  $('play').textContent = ui.playing ? 'Pause' : 'Play'; $('play').disabled = ui.mode === 'obs';
+  $('speedOut').textContent = (ui.speed >= 1 ? ui.speed.toFixed(ui.speed % 1 ? 1 : 0) : ui.speed.toFixed(2)) + '×';
+  $('slice').checked = ui.slice; $('sliceBox').hidden = !ui.slice; $('sliceAxis').value = ui.sliceAxis; $('sliceFlip').checked = ui.sliceFlip;
+  $('axes').checked = ui.axes; $('rotate').checked = ui.rotate; $('ghost').checked = ui.ghost; $('ghostRow').hidden = ui.mode !== 'obs';
+  $('mAuto').setAttribute('aria-pressed', ui.auto ? 'true' : 'false'); $('mAuto').textContent = ui.auto ? 'Stop' : (innerWidth <= 860 ? 'Keep going' : 'Keep measuring');
+}
+function applyView() {
+  axes.visible = ui.axes; controls.autoRotate = ui.rotate;
+  const obs = ui.mode === 'obs';
+  volume.visible = !obs || ui.ghost;
+  volMat.uniforms.uExposure.value = 0.55 * ui.exposure * (obs ? 0.4 : 1);
+  dots.visible = obs; if (!obs) flash.visible = false;
+  $('hud').hidden = obs && !ui.ghost;
+  dirty = overlayDirty = true;
+}
+function setMode(m) {
+  ui.mode = m;
+  document.body.classList.toggle('obs', m === 'obs');
+  $('modePsi').setAttribute('aria-selected', m === 'psi'); $('modeObs').setAttribute('aria-selected', m === 'obs');
+  $('measurebar').hidden = $('tape').hidden = m !== 'obs';
+  if (m === 'obs') { if (M.sig !== signature()) clearMeasurements(); }
+  else { ui.auto = false; }
+  applyView(); syncControls(); updateFacts(); updateCaption(); writeHash();
+  statsDirty = plotDirty = true;
+}
+
+const PRESETS = [
+  { name: '1s', A: [1, 0, 0] },
+  { name: '2p', A: [2, 1, 0] },
+  { name: '2p, m = +1', A: [2, 1, 1] },
+  { name: '3d', A: [3, 2, 0] },
+  { name: '4f', A: [4, 3, 0] },
+  { name: '3d cloverleaf', A: [3, 2, 2], basis: 'real' },
+  { name: '1s + 2p swings', A: [1, 0, 0], B: [2, 1, 0] },
+  { name: '1s + 2s breathes', A: [1, 0, 0], B: [2, 0, 0] },
+  { name: 'two rings make a dumbbell', A: [2, 1, 1], B: [2, 1, -1] }
+];
+function applyPreset(p) {
+  ui.A = { n: p.A[0], l: p.A[1], m: p.A[2] };
+  ui.superpose = !!p.B; if (p.B) { ui.B = { n: p.B[0], l: p.B[1], m: p.B[2] }; ui.mix = p.mix === undefined ? 0.5 : p.mix; }
+  ui.basis = p.basis || 'complex'; ui.t = 0;
+  applySystem();
+}
+
+function bind() {
+  document.title = APP_NAME; $('appName').textContent = APP_NAME;
+  buildSteppers('A'); buildSteppers('B');
+  $('presets').innerHTML = PRESETS.map((p, i) => '<button data-p="' + i + '">' + p.name + '</button>').join('');
+  $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyPreset(PRESETS[+b.dataset.p]); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-st]');
+    if (b) { const s = ui[b.dataset.st]; s[b.dataset.q] += +b.dataset.d; applySystem(); return; }
+    const h = e.target.closest('button[data-hide]');
+    if (h) { $(h.dataset.hide).hidden = true; $(h.dataset.hide === 'controls' ? 'tgControls' : 'tgReadout').hidden = false; }
+  });
+  $('tgControls').onclick = () => { $('controls').hidden = false; $('tgControls').hidden = true; if (innerWidth <= 860) { $('readout').hidden = true; $('tgReadout').hidden = false; } };
+  $('tgReadout').onclick = () => { $('readout').hidden = false; $('tgReadout').hidden = true; sizePlot(); if (innerWidth <= 860) { $('controls').hidden = true; $('tgControls').hidden = false; } };
+  $('modePsi').onclick = () => setMode('psi'); $('modeObs').onclick = () => setMode('obs');
+  $('superpose').onchange = e => { ui.superpose = e.target.checked; applySystem(); };
+  $('mix').oninput = e => { ui.mix = +e.target.value / 100; applySystem({ snap: true }); };
+  $('basis').onchange = e => { ui.basis = e.target.value; applySystem(); };
+  $('play').onclick = () => { ui.playing = !ui.playing; syncControls(); };
+  $('rewind').onclick = () => { ui.t = 0; applyTime(); if (ui.mode === 'obs') clearMeasurements(); updateCaption(); dirty = plotDirty = true; };
+  $('speed').oninput = e => { ui.speed = Math.pow(2, +e.target.value); syncControls(); };
+  $('bright').oninput = e => { ui.exposure = Math.pow(2, +e.target.value); applyView(); };
+  $('slice').onchange = e => { ui.slice = e.target.checked; syncControls(); updateSlice(); };
+  $('sliceAxis').onchange = e => { ui.sliceAxis = e.target.value; updateSlice(); };
+  $('sliceFlip').onchange = e => { ui.sliceFlip = e.target.checked; updateSlice(); };
+  $('slicePos').oninput = e => { ui.slicePos = +e.target.value / 100; updateSlice(); };
+  $('ghost').onchange = e => { ui.ghost = e.target.checked; applyView(); };
+  $('axes').onchange = e => { ui.axes = e.target.checked; applyView(); };
+  $('rotate').onchange = e => { ui.rotate = e.target.checked; applyView(); };
+  $('resetView').onclick = () => { controls.target.set(0, 0, 0); camera.position.copy(VIEW_DIR).multiplyScalar(dFit); camTween = null; dirty = overlayDirty = true; };
+  $('mOne').onclick = () => measure(1); $('mHundred').onclick = () => measure(100); $('mThousand').onclick = () => measure(1000);
+  $('mAuto').onclick = () => { ui.auto = !ui.auto; syncControls(); if (!ui.auto) renderTape(); };
+  $('mClear').onclick = () => { ui.auto = false; syncControls(); clearMeasurements(); };
+  $('testBadge').onclick = () => $('tests').showModal();
+  addEventListener('keydown', e => {
+    if (e.code !== 'Space' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || $('tests').open) return;
+    e.preventDefault(); measure(1);
+  });
+  addEventListener('resize', resize);
+  if (innerWidth <= 860) { $('controls').hidden = true; $('readout').hidden = true; $('tgControls').hidden = false; $('tgReadout').hidden = false; }
+}
+
+/* ------------------------------------------------------------------- loop */
+const maxPx = Math.min(devicePixelRatio || 1, 2);
+let pxScale = Math.min(maxPx, 1.25), pxCeil = maxPx, slow = 0, fast = 0, lastScaleChange = 0;
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(pxScale); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (sys) {                                               // keep the same framing when the window changes shape
+    const d = fitDistance(sys);
+    setCameraDistance(camera.position.distanceTo(controls.target) * d / dFit); dFit = d; camTween = null;
+    controls.minDistance = dFit * 0.04; controls.maxDistance = dFit * 7; camera.near = dFit * 0.002; camera.far = dFit * 80; camera.updateProjectionMatrix();
+    updateDotLook();
+  }
+  dotMat.uniforms.uScale.value = renderer.domElement.height / (2 * TAN_HALF);
+  flashMat.uniforms.uPx.value = 44 * pxScale;
+  dotMat.uniforms.uMinPx.value = 1.25 * pxScale;
+  sizePlot(); dirty = overlayDirty = true;
+}
+let last = performance.now(), lastUi = 0, autoAcc = 0, frameNo = 0, prevRendered = false, ema = 16, fpsShown = 0;
+function tick(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+  controls.update(dt);
+  const evolving = ui.mode === 'psi' && ui.playing;
+  if (evolving) { ui.t += dt * rateAU(); applyTime(); dirty = true; if (sys.sameAng && sys.dE > 0) plotDirty = true; }
+  if (ui.mode === 'obs' && ui.auto) {
+    autoAcc += dt * 600; const k = Math.floor(autoAcc);
+    if (k > 0) { autoAcc -= k; measure(k); }
+  }
+  if (camTween) {
+    camTween.t = Math.min(1, camTween.t + dt / 0.6);
+    const e = 1 - Math.pow(1 - camTween.t, 3);
+    setCameraDistance(camTween.from + (camTween.to - camTween.from) * e);
+    if (camTween.t >= 1) camTween = null;
+    dirty = overlayDirty = true;
+  }
+  if (flash.visible) { flashAge = Math.min(1, flashAge + dt / 0.55); flashMat.uniforms.uAge.value = flashAge; dirty = true; }
+  const rendered = dirty;
+  if (dirty) {
+    dirty = false;
+    volMat.uniforms.uSeed.value = evolving ? (frameNo++ % 64) * 7.31 : 0;
+    renderer.render(scene, camera);
+    if (overlayDirty) updateOverlay();
+  }
+  if (rendered && prevRendered && !MANUAL) {                // adapt resolution to hold the frame rate
+    ema += (dt * 1000 - ema) * 0.1;
+    if (ema > 24) { slow++; fast = 0; } else if (ema < 14) { fast++; slow = 0; } else { slow = fast = 0; }
+    if (slow > 20 && pxScale > 0.5) { pxCeil = pxScale; pxScale = Math.max(0.5, pxScale * 0.82); slow = 0; ema = 16; lastScaleChange = now; resize(); }
+    else if (fast > 120 && pxScale < pxCeil * 0.9 && now - lastScaleChange > 4000) { pxScale = Math.min(maxPx, pxScale * 1.12); fast = 0; lastScaleChange = now; resize(); }
+  }
+  prevRendered = rendered;
+  if (now - lastUi > 125) {
+    lastUi = now;
+    updateClock();
+    if (statsDirty) updateStats();
+    if (plotDirty) drawPlot();
+    if (ui.auto) renderTape();
+    const f = rendered && prevRendered ? Math.round(1000 / ema) : 0;
+    if (f !== fpsShown) { fpsShown = f; $('fps').textContent = f ? f + ' frames a second' : ''; }
+  }
+}
+function loop(now) { requestAnimationFrame(loop); tick(now); }
+
+/* -------------------------------------------------------------- self-test */
+const probeMat = new THREE.ShaderMaterial({
+  uniforms: Object.assign({ uProbe: { value: Array.from({ length: PROBE_N }, () => new THREE.Vector3()) }, uProbeScale: { value: 1 } }, shared),
+  vertexShader: `void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: /* glsl */`
+    ${PSI_GLSL}
+    uniform vec3 uProbe[${PROBE_N}]; uniform float uProbeScale;
+    void main(){
+      vec2 psi = psiAt(uProbe[int(gl_FragCoord.x)]);
+      float rho = dot(psi, psi); vec2 e = psi*inversesqrt(max(rho, 1e-30));
+      gl_FragColor = vec4(clamp(rho*uProbeScale, 0.0, 1.0), 0.5 + 0.5*e.x, 0.5 + 0.5*e.y, 1.0);
+    }`,
+  depthTest: false, depthWrite: false
+});
+function gpuProbeTest() {
+  // Two cases so that every branch of the shader is covered: circulating states at an arbitrary time, then standing ones.
+  const cases = [
+    [QM.makeSystem({ n: 3, l: 2, m: 1 }, { n: 2, l: 1, m: 0 }, 0.4, 'complex'), [0.7, 2.1]],
+    [QM.makeSystem({ n: 3, l: 2, m: 2 }, { n: 4, l: 2, m: -1 }, 0.5, 'real'), [1.3, 0.2]]
+  ];
+  const rt = new THREE.WebGLRenderTarget(PROBE_N, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+  const sc = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), probeMat);
+  quad.frustumCulled = false; sc.add(quad);
+  const buf = new Uint8Array(PROBE_N * 4), rng = QM.mulberry32(7), o = [0, 0];
+  let worst = 0;
+  for (const [tsys, tau] of cases) {
+    setVolumeSystem(tsys); shared.uPhase.value.set(tau[0], tau[1]);
+    const cpu = [], k = 1 / Math.sqrt(tsys.rhoRef);
+    let peak = 0;
+    for (let i = 0; i < PROBE_N; i++) {
+      const r = tsys.rDisp * (0.04 + 0.5 * rng()), th = Math.acos(2 * rng() - 1), ph = 2 * Math.PI * rng();
+      probeMat.uniforms.uProbe.value[i].set(r * Math.sin(th) * Math.cos(ph), r * Math.sin(th) * Math.sin(ph), r * Math.cos(th));
+      QM.evalSystem(tsys, tau, r, th, ph, o);
+      const re = o[0] * k, im = o[1] * k, rho = re * re + im * im;
+      cpu.push([rho, re, im]); peak = Math.max(peak, rho);
+    }
+    probeMat.uniforms.uProbeScale.value = 1 / peak;
+    renderer.setRenderTarget(rt); renderer.render(sc, camera); renderer.readRenderTargetPixels(rt, 0, 0, PROBE_N, 1, buf); renderer.setRenderTarget(null);
+    for (let i = 0; i < PROBE_N; i++) {
+      const c = cpu[i], rho = c[0] / peak;
+      worst = Math.max(worst, Math.abs(buf[4 * i] / 255 - rho));
+      if (rho > 0.03) {
+        const a = Math.sqrt(c[0]);
+        worst = Math.max(worst, Math.abs(buf[4 * i + 1] / 255 * 2 - 1 - c[1] / a), Math.abs(buf[4 * i + 2] / 255 * 2 - 1 - c[2] / a));
+      }
+    }
+  }
+  rt.dispose(); quad.geometry.dispose();
+  setVolumeSystem(sys); applyTime(); dirty = true;
+  return { name: 'The picture on the graphics card matches the processor at 32 test points', ok: worst < 0.03, detail: 'largest gap ' + (100 * worst).toFixed(1) + '% of full scale' };
+}
+async function runTests() {
+  const res = [];
+  let list = [];
+  try { list = QM.selfTests(); } catch (e) { res.push({ name: 'The physics checks could start', ok: false, detail: String(e) }); }
+  for (const f of list) {                                   // one check per turn of the event loop, so the picture never stalls
+    try { res.push(f()); } catch (e) { res.push({ name: 'A physics check ran to the end', ok: false, detail: String(e) }); }
+    await new Promise(r => setTimeout(r, 0));
+  }
+  try { res.push(gpuProbeTest()); } catch (e) { res.push({ name: 'The picture on the graphics card matches the processor', ok: false, detail: String(e) }); }
+  const bad = res.filter(r => !r.ok).length, badge = $('testBadge');
+  badge.textContent = bad ? 'Self-test: ' + bad + ' of ' + res.length + ' checks failed' : 'Self-test passed, ' + res.length + ' of ' + res.length;
+  badge.classList.toggle('warn', bad > 0);
+  $('testList').innerHTML = res.map(r => '<li class="' + (r.ok ? '' : 'bad') + '">' + (r.ok ? '' : 'Failed: ') + r.name + '. <span>' + r.detail + '</span></li>').join('');
+  console[bad ? 'warn' : 'log']('[' + APP_NAME + '] self-test: ' + (res.length - bad) + '/' + res.length + ' passed');
+  console.table(res);
+  window.__qm.tests = res;
+}
+
+/* ------------------------------------------------------------------- boot */
+readHash(); bind(); drawWheel();
+resize();
+applySystem({ snap: true });
+setMode(ui.mode);
+window.__qm = { QM, ui, measure, setMode, applyPreset, applySystem, tick, get sys() { return sys; }, get M() { return M; }, tests: null, ready: true };
+window.__qmBooted = true;
+if (MANUAL) tick(performance.now()); else requestAnimationFrame(loop);
+setTimeout(runTests, MANUAL ? 0 : 150);
+</script>
+</body>
+</html>
