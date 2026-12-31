@@ -9,7 +9,7 @@ Live at https://quantum.shenconsultancy.com
 
 ## Run it locally
 
-The whole app is `index.html`. Serve the folder with any static server and open it:
+The whole app is `index.html`, plus its icons. Serve the folder with any static server and open it:
 
 ```
 npx serve .
