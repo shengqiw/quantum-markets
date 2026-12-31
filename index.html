@@ -11,7 +11,9 @@
 <meta property="og:image" content="https://quantum.shenconsultancy.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23ece5d2' stroke-width='1.6' stroke-dasharray='1.4 3.1'/%3E%3Ccircle cx='16' cy='16' r='2.3' fill='%23ece5d2'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 :root{
   --ink:#ebe6d9; --dim:#98948b; --faint:#5f5d57; --rule:#2b2d31; --panel:rgba(7,8,10,.86);
@@ -38,7 +40,7 @@ i.sym,.sym{font-family:var(--serif);font-style:italic}
 button:focus-visible,select:focus-visible,input:focus-visible,.mode button:focus-visible,#gl:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 
 .panel{position:fixed;background:var(--panel);border:1px solid var(--rule);padding:0 14px 12px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
-.panel.left{left:16px;top:80px;width:262px;max-height:calc(100vh - 226px)}
+.panel.left{left:16px;top:80px;width:262px;max-height:calc(100vh - 244px)}
 .panel.right{right:16px;top:16px;width:306px;max-height:calc(100vh - 150px)}
 .phead{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0 8px;border-bottom:1px solid var(--rule);font-weight:600}
 .panel h2{font:600 12px/1.3 var(--sans);color:var(--dim);margin:13px 0 8px}
@@ -92,6 +94,10 @@ dd .big{font:18px/1.2 var(--serif)}
 body.obs .hud{bottom:44px}
 .wheel{display:flex;flex-direction:column;align-items:center;gap:1px}
 .wheel canvas{width:86px;height:86px;display:block}
+.hud .left{display:flex;flex-direction:column;align-items:center;gap:3px}
+.home a{color:var(--ink);text-underline-offset:3px;white-space:nowrap}
+.home a:hover{color:#fff}
+.home a:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 .scale i{display:block;height:5px;border:1px solid var(--dim);border-top:0;margin-bottom:4px;width:80px}
 .hud.right{left:auto;right:18px}
 .hud .stack{display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right}
@@ -123,8 +129,9 @@ dialog li.bad{color:var(--warn)}
   .mode{top:44px}
   .panel.left,.panel.right{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58vh;z-index:5;border-width:1px 0 0;background:#08090b}
   .reopen{left:auto;right:96px;top:10px}.reopen.right{right:12px;top:10px}
-  .hud{bottom:64px}.wheel canvas{width:62px;height:62px}.hud.right{display:none}
-  body.obs .hud{bottom:128px}
+  .hud{bottom:80px}.wheel canvas{width:62px;height:62px}.hud.right{display:none}
+  .home a{display:inline-block;padding:9px 0}
+  body.obs .hud{bottom:144px}
   .caption{font-size:13.5px;bottom:12px}
   body.obs .caption{bottom:82px}
   .measurebar{bottom:34px;max-width:100vw;overflow-x:auto}
@@ -208,7 +215,10 @@ dialog li.bad{color:var(--warn)}
 </aside>
 
 <div class="hud" id="hud">
-  <div class="wheel"><canvas id="wheel" width="172" height="172"></canvas><span>Colour is phase</span></div>
+  <div class="left">
+    <div class="wheel" id="phaseKey"><canvas id="wheel" width="172" height="172"></canvas><span>Colour is phase</span></div>
+    <footer class="home"><a href="https://shenconsultancy.com/">Shen Consultancy</a></footer>
+  </div>
 </div>
 <div class="hud right">
   <div class="stack">
@@ -1250,7 +1260,7 @@ function applyView() {
   volume.visible = !obs || ui.ghost;
   volMat.uniforms.uExposure.value = 0.55 * ui.exposure * (obs ? 0.4 : 1);
   dots.visible = obs; if (!obs) flash.visible = false;
-  $('hud').hidden = obs && !ui.ghost;
+  $('phaseKey').hidden = obs && !ui.ghost;                   // the link under it stays
   dirty = overlayDirty = true;
 }
 function setMode(m) {
